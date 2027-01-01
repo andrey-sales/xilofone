@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 const List<Color> sevenColors = [
@@ -10,6 +12,49 @@ const List<Color> sevenColors = [
   Colors.purple,
 ];
 
+const List<List<LogicalKeyboardKey>> noteShortcuts = [
+  [
+    LogicalKeyboardKey.digit1,
+    LogicalKeyboardKey.numpad1,
+    LogicalKeyboardKey.keyA,
+  ],
+  [
+    LogicalKeyboardKey.digit2,
+    LogicalKeyboardKey.numpad2,
+    LogicalKeyboardKey.keyS,
+  ],
+  [
+    LogicalKeyboardKey.digit3,
+    LogicalKeyboardKey.numpad3,
+    LogicalKeyboardKey.keyD,
+  ],
+  [
+    LogicalKeyboardKey.digit4,
+    LogicalKeyboardKey.numpad4,
+    LogicalKeyboardKey.keyF,
+  ],
+  [
+    LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.numpad5,
+    LogicalKeyboardKey.keyG,
+  ],
+  [
+    LogicalKeyboardKey.digit6,
+    LogicalKeyboardKey.numpad6,
+    LogicalKeyboardKey.keyH,
+  ],
+  [
+    LogicalKeyboardKey.digit7,
+    LogicalKeyboardKey.numpad7,
+    LogicalKeyboardKey.keyJ,
+  ],
+];
+
+bool get hasPhysicalKeyboard => switch (defaultTargetPlatform) {
+  TargetPlatform.android || TargetPlatform.iOS => false,
+  _ => true,
+};
+
 class XylophoneApp extends StatelessWidget {
   const XylophoneApp({super.key, required this.onNotePressed});
 
@@ -20,18 +65,32 @@ class XylophoneApp extends StatelessWidget {
     return MaterialApp(
       title: 'Xilofone',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, color) in sevenColors.indexed)
-                XylophoneKey(
-                  color: color,
-                  note: index + 1,
-                  onPressed: () => onNotePressed(index + 1),
-                ),
-            ],
+      home: CallbackShortcuts(
+        bindings: {
+          for (final (index, keys) in noteShortcuts.indexed)
+            for (final key in keys)
+              SingleActivator(key, includeRepeats: false): () =>
+                  onNotePressed(index + 1),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            body: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, color) in sevenColors.indexed)
+                    XylophoneKey(
+                      color: color,
+                      note: index + 1,
+                      hint: hasPhysicalKeyboard
+                          ? '${index + 1}  ${noteShortcuts[index].last.keyLabel}'
+                          : null,
+                      onPressed: () => onNotePressed(index + 1),
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -44,11 +103,13 @@ class XylophoneKey extends StatelessWidget {
     super.key,
     required this.color,
     required this.note,
+    this.hint,
     required this.onPressed,
   });
 
   final Color color;
   final int note;
+  final String? hint;
   final VoidCallback onPressed;
 
   @override
@@ -64,7 +125,9 @@ class XylophoneKey extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           onPressed: onPressed,
-          child: const SizedBox.shrink(),
+          child: ExcludeSemantics(
+            child: Text(hint ?? '', style: const TextStyle(fontSize: 18)),
+          ),
         ),
       ),
     );
