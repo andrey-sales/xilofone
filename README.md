@@ -1,8 +1,8 @@
 # Xilofone
 
-Xilofone de sete notas feito em Flutter. Nasceu no curso de Flutter, em janeiro de 2020, e foi atualizado para o Flutter 3.50.
+![Xilofone](web/thumbnail.png)
 
-<img src="docs/tela.png" alt="Tela do Xilofone" width="240">
+Xilofone de sete notas feito em Flutter. Nasceu no curso de Flutter, em janeiro de 2020, e foi atualizado para o Flutter 3.50.
 
 Toque no navegador: https://andrey-sales.github.io/xilofone/
 
